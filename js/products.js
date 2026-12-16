@@ -122,7 +122,7 @@ ASP.items = [
   },
   {
     id: 'floor-shorts-rack', floor: true, category: 'shorts',
-    name: 'Shorts on the rack',
+    name: 'Shorts',
     image: 'assets/img/floor-shorts-rack-700.jpg',
     imageWebp: 'assets/img/floor-shorts-rack-700.webp',
     imageSmall: 'assets/img/floor-shorts-rack-400.jpg',
@@ -132,7 +132,7 @@ ASP.items = [
   },
   {
     id: 'floor-hats-wall', floor: true, category: 'hats',
-    name: 'The hat wall',
+    name: 'Hat wall',
     image: 'assets/img/floor-hats-wall-864.jpg',
     imageWebp: 'assets/img/floor-hats-wall-864.webp',
     imageSmall: 'assets/img/floor-hats-wall-400.jpg',
@@ -152,7 +152,7 @@ ASP.items = [
   },
   {
     id: 'floor-tees-rail', floor: true, category: 't-shirts',
-    name: 'Tee rail under the shelf lights',
+    name: 'Graphic tee rail',
     image: 'assets/img/floor-tees-rail-620.jpg',
     imageWebp: 'assets/img/floor-tees-rail-620.webp',
     imageSmall: 'assets/img/floor-tees-rail-400.jpg',
@@ -192,7 +192,7 @@ ASP.items = [
   },
   {
     id: 'floor-pants-fold', floor: true, category: 'pants',
-    name: 'Folded bottoms, back shelf',
+    name: 'Folded bottoms',
     image: 'assets/img/floor-pants-fold-620.jpg',
     imageWebp: 'assets/img/floor-pants-fold-620.webp',
     imageSmall: 'assets/img/floor-pants-fold-400.jpg',
@@ -222,7 +222,7 @@ ASP.items = [
   },
   {
     id: 'floor-acc-detail', floor: true, category: 'accessories',
-    name: 'Stickers, playing cards, small stuff',
+    name: 'Stickers and playing cards',
     image: 'assets/img/floor-acc-detail-560.jpg',
     imageWebp: 'assets/img/floor-acc-detail-560.webp',
     imageSmall: 'assets/img/floor-acc-detail-400.jpg',

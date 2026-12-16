@@ -82,7 +82,7 @@
 
   function load() {
     var lines = linesForRequest();
-    showStatus('loading', 'Checking prices and stock…');
+    showStatus('loading', 'Checking prices and availability…');
     if (els.lines) els.lines.innerHTML = '';
     if (els.summary) els.summary.hidden = true;
     if (els.form) els.form.hidden = true;
@@ -174,11 +174,11 @@
       els.mode.hidden = !buyNowMode;
       if (buyNowMode) {
         els.mode.innerHTML = '';
-        els.mode.appendChild(h('b', null, 'Buying one item'));
+        els.mode.appendChild(h('b', null, 'Buy Now'));
         els.mode.appendChild(h('span', null,
-          'This is a direct purchase. Your saved cart (' + ASP.cart.count() + ' item' +
-          (ASP.cart.count() === 1 ? '' : 's') + ') is untouched.'));
-        var link = h('a', null, 'Go to your cart instead');
+          'You are buying this item on its own. Your cart (' + ASP.cart.count() + ' item' +
+          (ASP.cart.count() === 1 ? '' : 's') + ') has not changed.'));
+        var link = h('a', null, 'View Cart');
         link.href = 'cart.html';
         els.mode.appendChild(link);
       }
@@ -199,8 +199,8 @@
        there is a checkout to promise it about. */
     els.summary.appendChild(h('p', 'sum__note',
       ASP.ordering && ASP.ordering.open
-        ? 'Shipping is added when you choose it below. Sales tax is worked out by Square on the payment page.'
-        : 'Subtotal only. Tax is added in store when you buy, and this total is not an order.'));
+        ? 'Shipping is added below. Sales tax is added at payment.'
+        : 'Subtotal before tax. This is not an order.'));
   }
 
   function lineRow(line) {
@@ -230,9 +230,9 @@
     if (line.sku) body.appendChild(h('p', 'cline__sku', 'SKU ' + line.sku));
 
     if (line.removed) {
-      body.appendChild(h('p', 'cline__gone', 'Not available — it will not be charged for.'));
+      body.appendChild(h('p', 'cline__gone', 'No longer available. You will not be charged for it.'));
     } else if (line.inventoryState === 'UNKNOWN') {
-      body.appendChild(h('p', 'cline__unknown', 'Availability unknown'));
+      body.appendChild(h('p', 'cline__unknown', 'Availability to be confirmed'));
     } else if (line.available != null && line.available <= 3) {
       body.appendChild(h('p', 'cline__low', 'Only ' + line.available + ' left'));
     }
@@ -299,7 +299,7 @@
     var ul = h('ul');
     state.cart.problems.forEach(function (p) { ul.appendChild(h('li', null, p.message)); });
     box.appendChild(ul);
-    box.appendChild(h('p', null, 'Check it over, then carry on.'));
+    box.appendChild(h('p', null, 'Please review the changes below.'));
     els.notices.appendChild(box);
   }
 
@@ -318,8 +318,8 @@
   function methodsAvailable() {
     var f = state.config.fulfillment;
     var available = [];
-    if (f.pickup.available) available.push(['pickup', 'Collect from the store', f.pickup.address]);
-    if (f.shipping.available) available.push(['shipping', 'Ship it to me', 'Parcel delivery by carrier']);
+    if (f.pickup.available) available.push(['pickup', 'Pick up in store', f.pickup.address]);
+    if (f.shipping.available) available.push(['shipping', 'Shipping', 'Delivered by carrier']);
     return available;
   }
 
@@ -368,16 +368,14 @@
     if (!els.ordering) return;
     els.ordering.innerHTML = '';
     els.ordering.hidden = false;
-    els.ordering.appendChild(h('b', null, 'Online ordering is not open yet'));
+    els.ordering.appendChild(h('b', null, 'Online ordering is not available yet'));
     els.ordering.appendChild(h('span', null,
-      'Neither collection nor shipping has been switched on, so there is no way ' +
-      'to pay for this online. The list above is live from our store system — ' +
-      'bring it in or read it to us over the phone, and we will put it together. ' +
-      'Nothing here is held for you until you buy it.'));
+      'To buy these items, bring this list to the store or call us and we will ' +
+      'get them ready. Items are not held until you buy them.'));
     var phone = state.config.storePhone;
     if (phone) {
       var a = document.createElement('a');
-      a.className = 'btn btn--gold btn--sm';
+      a.className = 'btn btn--ghost btn--sm';
       a.href = 'tel:' + String(phone).replace(/[^+\d]/g, '');
       a.textContent = 'Call ' + formatPhone(phone);
       els.ordering.appendChild(a);
@@ -400,7 +398,7 @@
     els.pickupNote.hidden = shipping;
     if (!shipping && state.config.fulfillment.pickup.available) {
       els.pickupNote.innerHTML = '';
-      els.pickupNote.appendChild(h('b', null, 'Collect in store'));
+      els.pickupNote.appendChild(h('b', null, 'Pick up in store'));
       els.pickupNote.appendChild(h('p', null, state.config.fulfillment.pickup.address));
       els.pickupNote.appendChild(h('p', null, state.config.fulfillment.pickup.policy));
     }
@@ -438,7 +436,7 @@
            : zone.label + ' shipping: ' + money(zone.amount, zone.currency)));
     if (!free && zone.freeOver != null) {
       box.appendChild(h('small', null,
-        'Free over ' + money(zone.freeOver, zone.currency) + '. Confirmed on the payment page.'));
+        'Free on orders over ' + money(zone.freeOver, zone.currency) + '. Confirmed at payment.'));
     }
   }
 
@@ -521,7 +519,7 @@
       if (!res || !res.checkoutUrl) throw new Error('The checkout service did not return a payment page.');
       /* Nothing here says "paid". Square's page is next, and only Square can
          say whether the payment went through. */
-      els.pay.textContent = 'Taking you to Square…';
+      els.pay.textContent = 'Redirecting to payment…';
       window.location.assign(res.checkoutUrl);
     }).catch(function (err) {
       setBusy(false);
@@ -534,7 +532,7 @@
         renderLines();
         renderNotices();
         renderForm();
-        els.payMsg.textContent = 'Your cart changed. Please check it over, then try again.';
+        els.payMsg.textContent = 'Your cart has changed. Please review it and try again.';
         els.payMsg.className = 'pay-msg pay-msg--warn';
         if (els.notices) els.notices.scrollIntoView({ behavior: 'smooth', block: 'center' });
         ASP.cart.newAttempt();
@@ -542,7 +540,7 @@
       }
       if (err.code === 'FULFILLMENT_INVALID' && err.body && err.body.fieldErrors) {
         showFieldErrors(err.body.fieldErrors);
-        els.payMsg.textContent = 'Check the highlighted details.';
+        els.payMsg.textContent = 'Please check the highlighted fields.';
         els.payMsg.className = 'pay-msg pay-msg--error';
         return;
       }

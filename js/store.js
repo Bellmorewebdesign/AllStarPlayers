@@ -68,16 +68,15 @@
     els.ordering.hidden = open;
     if (open) return;
 
-    els.ordering.appendChild(h('b', null, 'Online ordering is not open yet'));
+    els.ordering.appendChild(h('b', null, 'Online ordering is not available yet'));
     els.ordering.appendChild(h('span', null,
-      'Everything below is live from our store system — real prices, real sizes, ' +
-      'real stock. You cannot check out online yet, so the cart here is a list ' +
-      'you can bring in or read to us. Nothing is held until you buy it in store.'));
+      'You can browse current prices and sizes and save items to your cart as a list. ' +
+      'To buy, visit or call the store. Items are not held until you buy them in store.'));
     if (ASP.ordering.phone) {
       var a = document.createElement('a');
       a.className = 'btn btn--ghost btn--sm';
       a.href = 'tel:' + ASP.ordering.phone.replace(/[^+\d]/g, '');
-      a.textContent = 'Call the store';
+      a.textContent = 'Call the Store';
       els.ordering.appendChild(a);
     }
   }
@@ -140,11 +139,11 @@
     if (els.count) els.count.textContent = '';
 
     var keepTrying = warmAttempts <= 10;
-    setStatus('warm', 'Getting the shop ready',
+    setStatus('warm', 'Loading products',
       err.code === 'CATALOG_UNAVAILABLE'
-        ? 'We are rebuilding the product list. This usually takes a minute or two.'
-        : 'We are loading the latest products and stock from the store. This usually takes a minute or two.' +
-          (keepTrying ? ' This page will refresh itself.' : ''),
+        ? 'The shop is updating. This usually takes a minute or two.'
+        : 'The shop is updating. This usually takes a minute or two.' +
+          (keepTrying ? ' This page will refresh automatically.' : ''),
       keepTrying ? null : load);
 
     if (keepTrying) {
@@ -178,8 +177,8 @@
   function staleNote(meta) {
     setStatus('warn', 'Last updated ' + describeAge(meta.ageSeconds),
       ASP.ordering && ASP.ordering.open
-        ? 'Prices and stock are checked again at checkout.'
-        : 'The list is rebuilt from the store system every few minutes.',
+        ? 'Prices and availability are confirmed at checkout.'
+        : 'Prices and availability are refreshed every few minutes.',
       load);
   }
 
@@ -187,7 +186,7 @@
     stopWarming();
     clearStatus();
     skeleton(8);
-    if (els.count) els.count.textContent = 'Loading the shop…';
+    if (els.count) els.count.textContent = 'Loading products…';
 
     /* Asked for alongside the catalog rather than after it, so the page never
        shows a buyable-looking shop for a moment before admitting it is not.
@@ -213,7 +212,7 @@
         state.meta = null;
         state.loaded = false;
         skeleton(8);
-        if (els.count) els.count.textContent = 'The shop was just updated. Loading it again…';
+        if (els.count) els.count.textContent = 'Updating products…';
         return;
       }
       state.products = tidy(progress.products);
@@ -246,7 +245,7 @@
       stopWarming();
       grid.innerHTML = '';
       if (els.count) els.count.textContent = '';
-      setStatus('error', 'The shop would not load', err.message, load);
+      setStatus('error', 'The shop could not be loaded', err.message, load);
     });
   }
 
@@ -482,9 +481,12 @@
       media.classList.add('card__media--empty');
       media.appendChild(placeholder());
     }
+    /* In stock is the normal case and goes unsaid. Only an exception to it
+       is flagged on the photograph. */
     var stock = stockLabel(p);
-    var badge = h('span', 'stock-pill stock-pill--' + stock.cls, stock.text);
-    media.appendChild(badge);
+    if (stock.cls !== 'in') {
+      media.appendChild(h('span', 'stock-pill stock-pill--' + stock.cls, stock.text));
+    }
     el.appendChild(media);
 
     var body = h('div', 'card__body');
@@ -500,7 +502,7 @@
       body.appendChild(h('p', 'card__credit', 'Photo: ' + pic.credit +
         (pic.license ? ' (' + pic.license + ')' : '')));
     }
-    var open = h('button', 'btn btn--gold btn--sm card__cta', 'Choose Options');
+    var open = h('button', 'card__cta', 'Select Options');
     open.type = 'button';
     open.addEventListener('click', function () { openPicker(p); });
     body.appendChild(open);
@@ -517,9 +519,7 @@
      in for one. */
   function placeholder() {
     var box = h('div', 'card__placeholder');
-    box.innerHTML = '<svg viewBox="0 0 690.8 823.4" aria-hidden="true" focusable="false">' +
-      '<path fill="currentColor" d="M690.8 823.4L430.0 628.7L148.5 810.9L261.7 501.9L0.0 306.1L336.7 305.6L457.8 0.0L657.5 688.5Z"/></svg>';
-    box.appendChild(h('span', null, 'Photo unavailable'));
+    box.appendChild(h('span', null, 'No photo'));
     return box;
   }
 
@@ -536,7 +536,7 @@
 
     if (els.more) {
       els.more.hidden = list.length <= state.shown;
-      els.more.textContent = 'Show more products (' + (list.length - state.shown) + ' left)';
+      els.more.textContent = 'Show More (' + (list.length - state.shown) + ' remaining)';
     }
     if (els.noResults) {
       els.noResults.hidden = list.length > 0;
@@ -546,13 +546,13 @@
       var emptyShop = state.products.length === 0;
       if (els.noResultsTitle) {
         els.noResultsTitle.textContent = emptyShop
-          ? 'Everything is sold out right now.'
-          : 'Nothing matches that.';
+          ? 'Nothing is available online right now'
+          : 'No products found';
       }
       if (els.noResultsBody) {
         els.noResultsBody.textContent = emptyShop
-          ? 'New stock is added regularly — check back soon, or come see us in the shop.'
-          : 'Try another department, or go back to all products.';
+          ? 'Check back soon, or call the store.'
+          : 'Try a different search or category.';
       }
     }
     if (els.count && state.loaded) {
@@ -561,7 +561,7 @@
       els.count.innerHTML = list.length
         ? 'Showing <b>' + page.length + '</b> of ' + list.length +
           (where ? ' in ' + escapeText(where) : ' products')
-        : 'Nothing matches';
+        : 'No products found';
     }
 
     drawNav();

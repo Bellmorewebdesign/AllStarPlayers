@@ -33,32 +33,32 @@
 
   var STATES = {
     checking: {
-      cls: 'checking', title: 'Checking with Square…',
-      body: 'Hold on while we confirm what happened to your payment.'
+      cls: 'checking', title: 'Checking your order…',
+      body: 'We are confirming your payment.'
     },
     paid: {
       cls: 'paid', title: 'Payment confirmed',
-      body: 'Square has confirmed your payment. Here is what you bought.'
+      body: 'Thank you. Your payment has been received.'
     },
     pending: {
       cls: 'pending', title: 'Payment not confirmed yet',
-      body: 'Square has not confirmed a completed payment for this order. ' +
-            'If you have just paid, this page will update on its own. ' +
-            'Nothing has been taken from your cart yet.'
+      body: 'We have not received confirmation of payment for this order. ' +
+            'If you have just paid, this page will update automatically. ' +
+            'Your cart has not changed.'
     },
     canceled: {
       cls: 'canceled', title: 'Payment cancelled',
-      body: 'This order was cancelled, so nothing has been charged. ' +
-            'Your cart has been kept exactly as it was.'
+      body: 'This order was cancelled and you have not been charged. ' +
+            'Your cart has been saved.'
     },
     failed: {
       cls: 'failed', title: 'Payment did not go through',
-      body: 'Square could not take the payment. Nothing has been charged and your cart has been kept.'
+      body: 'The payment was not completed. You have not been charged, and your cart has been saved.'
     },
     unknown: {
       cls: 'pending', title: 'We could not confirm this order',
-      body: 'We could not reach Square to check. Your cart has been kept. ' +
-            'Please call the store before trying again, so you are not charged twice.'
+      body: 'We could not check the payment status right now. Your cart has been saved. ' +
+            'Please call the store before trying again so you are not charged twice.'
     }
   };
 
@@ -101,28 +101,28 @@
     if (status === 'paid' && data) {
       if (data.fulfillmentType === 'pickup') {
         var box = h('div', 'order__fulfil');
-        box.appendChild(h('b', null, 'Collecting from the store'));
+        box.appendChild(h('b', null, 'Pick up in store'));
         if (data.pickupAddress) box.appendChild(h('p', null, data.pickupAddress));
         box.appendChild(h('p', null, data.pickupPolicy ||
           'We will contact you when your order is ready to collect.'));
         /* No automated email exists. Saying so beats implying one. */
         box.appendChild(h('small', null,
-          'A member of staff will get in touch using the contact details you gave. ' +
-          'There is no automatic ready-for-collection email yet.'));
+          'We will contact you using the details you provided. ' +
+          'You will not receive an automatic pickup email.'));
         root.appendChild(box);
       } else if (data.fulfillmentType === 'shipping') {
         var ship = h('div', 'order__fulfil');
         ship.appendChild(h('b', null, 'Shipping'));
-        ship.appendChild(h('p', null, 'Your parcel will be sent to the address you gave at checkout.'));
+        ship.appendChild(h('p', null, 'Your order will be shipped to the address you provided at checkout.'));
         ship.appendChild(h('small', null,
-          'Tracking is added by staff once the parcel goes out; it is not automatic.'));
+          'We will add tracking once your order has shipped.'));
         root.appendChild(ship);
       }
     }
 
     if (!data || !data.verified) {
       root.appendChild(h('p', 'order__caveat',
-        'This status could not be confirmed with Square just now.'));
+        'This status could not be confirmed right now.'));
     }
 
     var actions = h('div', 'order__actions');
@@ -141,7 +141,7 @@
       again.addEventListener('click', function () { check(true); });
       actions.appendChild(again);
     }
-    var call = h('a', 'btn btn--ghost', 'Call the Store');
+    var call = h('a', 'link-gold order__call', 'Call the Store');
     call.href = 'tel:+17185051038';
     actions.appendChild(call);
     root.appendChild(actions);

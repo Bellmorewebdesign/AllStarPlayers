@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Cart | All Star Players</title>
-<meta name="description" content="Review your All Star Players cart. Prices and stock are checked against our store system every time this page loads.">
+<meta name="description" content="Review your All Star Players cart.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0A0A0A">
 <meta name="author" content="All Star Players">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Star Players">
 <meta property="og:title" content="Your Cart | All Star Players">
-<meta property="og:description" content="Tees, hoodies, pants, shorts, sneakers, hats and accessories. Queens, since 2002.">
+<meta property="og:description" content="T-shirts, hoodies, pants, shorts, sneakers, hats and accessories from All Star Players in Queens, NY.">
 <meta property="og:image" content="assets/brand/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Your Cart | All Star Players">
-<meta name="twitter:description" content="Tees, hoodies, pants, shorts, sneakers, hats and accessories. Queens, since 2002.">
+<meta name="twitter:description" content="T-shirts, hoodies, pants, shorts, sneakers, hats and accessories from All Star Players in Queens, NY.">
 <meta name="twitter:image" content="assets/brand/og-image.jpg">
 
 <link rel="icon" href="assets/brand/favicon.ico" sizes="32x32">
@@ -54,11 +54,9 @@
 <!-- ══════════════════════════════════════════════ announcement ══════ -->
 <div class="announce">
   <p class="announce__inner">
-    <span class="announce__seg">100% Authentic Streetwear</span>
-    <svg class="announce__star" viewBox="0 0 690.8 823.4" aria-hidden="true" focusable="false"><path fill="currentColor" d="M690.8 823.4L430.0 628.7L148.5 810.9L261.7 501.9L0.0 306.1L336.7 305.6L457.8 0.0L657.5 688.5Z"/></svg>
-    <span class="announce__seg">Queens, New York</span>
-    <svg class="announce__star announce__star--opt" viewBox="0 0 690.8 823.4" aria-hidden="true" focusable="false"><path fill="currentColor" d="M690.8 823.4L430.0 628.7L148.5 810.9L261.7 501.9L0.0 306.1L336.7 305.6L457.8 0.0L657.5 688.5Z"/></svg>
-    <span class="announce__seg announce__seg--opt">Established 2002</span>
+    <span class="announce__seg">96-03 37th Ave, Queens, NY</span>
+    <span class="announce__dot announce__seg--opt" aria-hidden="true"></span>
+    <a class="announce__seg announce__seg--opt" href="tel:+17185051038">(718) 505-1038</a>
   </p>
 </div>
 
@@ -123,8 +121,7 @@
 
       <div class="section-head">
         <div class="section-head__text">
-          <p class="eyebrow">Your bag</p>
-          <h1 id="cart-title">Checkout</h1>
+          <h1 id="cart-title">Your Cart</h1>
         </div>
       </div>
 
@@ -138,9 +135,8 @@
           <div data-cart-lines></div>
 
           <div class="cart-empty" data-cart-empty hidden>
-            <h2>There is nothing in your cart.</h2>
-            <p>Have a look at what is on the floor. Everything on the shop page is live from our store system.</p>
-            <a class="btn btn--gold" href="shop.html">Start Shopping</a>
+            <h2>Your cart is empty</h2>
+            <a class="btn btn--gold" href="shop.html">Shop All</a>
           </div>
         </div>
 
@@ -153,7 +149,7 @@
           <div class="ordering-notice" data-ordering-notice hidden></div>
 
           <form class="checkout" data-checkout-form hidden novalidate>
-            <h2>How would you like it?</h2>
+            <h2>Delivery</h2>
 
             <div class="checkout__group" data-fulfillment-methods></div>
 
@@ -219,10 +215,9 @@
             <button class="btn btn--gold btn--block" type="submit" data-pay>Pay with Square</button>
             <p class="pay-msg" data-pay-message role="status"></p>
             <p class="pay-fine" data-pay-fine>
-              Payment is taken on Square&rsquo;s own secure page. Sales tax is worked out there from our
-              store&rsquo;s tax settings, and any shipping charge is added by us before you pay. We never
-              see your card details, and this page cannot tell you a payment succeeded &mdash; Square&rsquo;s
-              confirmation is what does that.
+              You will pay on Square&rsquo;s secure checkout page, where sales tax is added. Shipping, if
+              any, is included before you pay. We never see your card details. Your order is confirmed
+              once Square confirms payment.
             </p>
           </form>
         </div>
@@ -231,8 +226,8 @@
 
       <noscript>
         <div class="catalog-note" style="margin-top:26px">
-          <h3>Turn JavaScript on</h3>
-          <p>The cart and checkout run in your browser, so they need it switched on. Or call the store on <a href="tel:+17185051038">(718) 505-1038</a>.</p>
+          <h3>JavaScript is required</h3>
+          <p>Turn on JavaScript to use the cart, or call the store at <a href="tel:+17185051038">(718) 505-1038</a>.</p>
         </div>
       </noscript>
     </div>
@@ -252,7 +247,7 @@
           </svg>
           <span><span class="brand__name">All Star Players</span></span>
         </a>
-        <p class="footer__tag">Established 2002. Always Ahead of the Game.</p>
+        <p class="footer__tag">Streetwear in Queens, New York, since 2002.</p>
       </div>
 
       <nav class="footer__nav" aria-label="Footer">
@@ -266,7 +261,7 @@
       </nav>
 
       <div>
-        <h2 class="footer__title">The store</h2>
+        <h2 class="footer__title">Contact Us</h2>
         <address>
           <a href="https://www.google.com/maps/dir/?api=1&amp;destination=96-03%2037th%20Ave%2C%20Queens%2C%20NY%2011368" target="_blank" rel="noopener">96-03 37th Ave<br>Queens, NY 11368</a>
           <a href="tel:+17185051038">(718) 505-1038</a>

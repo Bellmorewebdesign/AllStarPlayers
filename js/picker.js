@@ -156,7 +156,7 @@
         var forThisValue = pool.filter(function (v) { return valueOf(v, axis.optionId) === value.valueId; });
         var sellable = forThisValue.some(function (v) { return v.sellable; });
         var exists = forThisValue.length > 0;
-        var note = !exists ? 'not made in this combination'
+        var note = !exists ? 'not available'
           : !sellable ? 'sold out'
           : null;
         row.appendChild(valueButton(
@@ -223,9 +223,9 @@
     var fine = dialog.querySelector('[data-pick-fine]');
     buy.hidden = !o.open;
     fine.textContent = o.open
-      ? 'Tax and any shipping are worked out at checkout.'
-      : 'Online ordering is not open yet, so this builds a list rather than an order. ' +
-        'Nothing is held for you until you buy it in store.';
+      ? 'Tax and shipping are calculated at checkout.'
+      : 'Online ordering is not available yet. Your cart is saved as a list, and items ' +
+        'are not held until you buy them in store.';
   }
 
   /* Square may hold a photograph on the variation as well as on the product,
@@ -273,18 +273,18 @@
       price.textContent = money(v.price.amount, v.price.currency);
       if (v.inventory.state === 'IN_STOCK') {
         stock.textContent = v.inventory.quantity != null && v.inventory.quantity <= 5
-          ? 'In stock — only ' + v.inventory.quantity + ' left'
+          ? 'In stock: ' + v.inventory.quantity + ' left'
           : 'In stock';
         stock.className = 'pick__stock pick__stock--in';
       } else {
         /* Square is not counting this one. Said as it is. */
-        stock.textContent = 'Availability unknown — we will confirm before it ships';
+        stock.textContent = 'Availability to be confirmed';
         stock.className = 'pick__stock pick__stock--unknown';
       }
       add.disabled = false; buy.disabled = false;
     } else {
       price.textContent = v ? '' : priceRange();
-      stock.textContent = v ? 'That combination is not available.' : 'Choose an option to see the price.';
+      stock.textContent = v ? 'This combination is not available.' : 'Select an option to see the price.';
       stock.className = 'pick__stock' + (v ? ' pick__stock--out' : '');
       add.disabled = true; buy.disabled = true;
     }
@@ -328,11 +328,11 @@
 
     var result = ASP.cart.add(v.id, quantity);
     if (!result.ok) {
-      message('Your cart is full. Check out first, or remove something.', 'error');
+      message('Your cart is full. Remove an item to add more.', 'error');
       add.disabled = false; buy.disabled = false;
       return;
     }
-    message(quantity + ' added. ' + result.quantity + ' now in your cart.', 'ok');
+    message('Added to cart. ' + result.quantity + ' in your cart.', 'ok');
     add.disabled = false; buy.disabled = false;
   }
 
@@ -375,9 +375,7 @@
 
   function noPhoto() {
     var box = h('div', 'pick__placeholder');
-    box.innerHTML = '<svg viewBox="0 0 690.8 823.4" aria-hidden="true" focusable="false">' +
-      '<path fill="currentColor" d="M690.8 823.4L430.0 628.7L148.5 810.9L261.7 501.9L0.0 306.1L336.7 305.6L457.8 0.0L657.5 688.5Z"/></svg>';
-    box.appendChild(h('span', null, 'Photo unavailable'));
+    box.appendChild(h('span', null, 'No photo'));
     return box;
   }
 
