@@ -228,34 +228,66 @@
         'are not held until you buy them in store.';
   }
 
-  /* Square may hold a photograph on the variation as well as on the product,
-     so the picture follows the colour somebody picks. If it does not, the
-     product's own photograph stands, then one we sourced, then nothing. */
   function drawMedia() {
     var media = dialog.querySelector('[data-pick-media]');
-    if (!media || !product) return;
-    var pic = ASP.images ? ASP.images.forProduct(product, currentVariation()) : null;
-    /* Keyed on the product too, so two products sharing a photograph do not
-       keep each other's alt text. */
-    var key = product.id + '|' + (pic ? pic.src : '');
-    if (media.getAttribute('data-shows') === key) return;
-    media.setAttribute('data-shows', key);
-    media.innerHTML = '';
-
-    if (!pic) { media.appendChild(noPhoto()); return; }
-    var img = new Image();
-    img.src = pic.src;
-    img.alt = pic.alt || product.name;
-    img.addEventListener('error', function () {
-      img.remove();
-      media.setAttribute('data-shows', product.id + '|');
-      media.appendChild(noPhoto());
-    });
-    media.appendChild(img);
-    if (pic.credit) {
-      media.appendChild(h('p', 'pick__credit',
-        'Photo: ' + pic.credit + (pic.license ? ' (' + pic.license + ')' : '')));
+    var v = currentVariation();
+    var pics = ASP.images.photos(product,v);
+    var key = JSON.stringify([product.id,pics.map(function (pic) { return pic.src; })]);
+    if (media.dataset.shows === key) return;
+    media.dataset.shows = key;
+    media.replaceChildren();
+    if (!pics.length) { media.appendChild(noPhoto()); return; }
+    var stage = h('div','gallery-stage');
+    var strip = h('div','gallery-strip');
+    var status = h('span','gallery-status');
+    status.setAttribute('aria-live','polite');
+    media.appendChild(stage);
+    var index = 0;
+    function show(i) {
+      index = (i + pics.length) % pics.length;
+      var pic = pics[index];
+      var img = new Image();
+      img.alt = pic.alt;
+      img.onerror = function () {
+        if (stage.contains(img)) stage.replaceChildren(noPhoto());
+      };
+      img.src = pic.src;
+      stage.replaceChildren(img);
+      status.textContent = (index+1) + ' / ' + pics.length;
+      Array.from(strip.children).forEach(function (button,j) {
+        button.setAttribute('aria-pressed',String(j === index));
+      });
     }
+    if (pics.length > 1) {
+      pics.forEach(function (pic,i) {
+        var button = h('button','gallery-thumb');
+        button.type = 'button';
+        button.setAttribute('aria-label','Photo '+(i+1)+': '+pic.alt);
+        var thumb = new Image();
+        thumb.alt = '';
+        thumb.src = pic.src;
+        button.appendChild(thumb);
+        button.onclick = function () { show(i); };
+        button.onkeydown = function (e) {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          e.preventDefault();
+          show(index + (e.key === 'ArrowLeft' ? -1 : 1));
+          strip.children[index].focus();
+        };
+        strip.appendChild(button);
+      });
+      media.append(strip,status);
+      var start;
+      stage.ontouchstart = function (e) { start = e.touches.length === 1 ? e.touches[0] : null; };
+      stage.ontouchend = function (e) {
+        if (!start) return;
+        var end = e.changedTouches[0], dx = end.clientX - start.clientX;
+        if (Math.abs(dx)>40 && Math.abs(dx)>Math.abs(end.clientY-start.clientY)) show(index+(dx<0?1:-1));
+        start = null;
+      };
+    }
+    show(0);
+    if (pics[0].credit) media.appendChild(h('p','pick__credit','Photo: '+pics[0].credit+(pics[0].license?' ('+pics[0].license+')':'')));
   }
 
   function draw() {
@@ -347,7 +379,7 @@
 
     /* Start on the first combination that can actually be bought, so the
        common case is one tap. */
-    var firstSellable = p.variations.find(function (v) { return v.sellable; });
+    var firstSellable = ASP.images.initial(p);
     if (firstSellable) {
       if (p.optionAxes.length) {
         p.optionAxes.forEach(function (axis) {

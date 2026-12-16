@@ -207,9 +207,11 @@
     var row = h('div', 'cline' + (line.removed ? ' cline--removed' : ''));
 
     var media = h('div', 'cline__media');
-    if (line.imageUrl) {
+    var local = ASP.images.local(line.variationId)[0];
+    var photo = line.imageUrl || (!line.removed && local && local[0]);
+    if (photo) {
       var img = new Image();
-      img.src = line.imageUrl;
+      img.src = photo;
       img.alt = line.productName || '';
       img.loading = 'lazy';
       img.addEventListener('error', function () { img.remove(); media.appendChild(h('span', 'cline__nophoto', 'No photo')); });

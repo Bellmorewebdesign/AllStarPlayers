@@ -23,7 +23,7 @@
     /* Where the shopper is: a department and, if they went in, one shelf
        inside it. 'all' is the whole shop. */
     group: 'all', sub: null,
-    sort: 'name-asc', loaded: false, meta: null, shown: 60, loadedAt: 0
+    sort: 'featured', loaded: false, meta: null, shown: 60, loadedAt: 0
   };
 
   var els = {
@@ -68,15 +68,12 @@
     els.ordering.hidden = open;
     if (open) return;
 
-    els.ordering.appendChild(h('b', null, 'Online ordering is not available yet'));
-    els.ordering.appendChild(h('span', null,
-      'You can browse current prices and sizes and save items to your cart as a list. ' +
-      'To buy, visit or call the store. Items are not held until you buy them in store.'));
+    els.ordering.appendChild(h('span', null, 'In-store purchases only. Adding items to your cart doesn’t reserve them.'));
     if (ASP.ordering.phone) {
       var a = document.createElement('a');
       a.className = 'btn btn--ghost btn--sm';
       a.href = 'tel:' + ASP.ordering.phone.replace(/[^+\d]/g, '');
-      a.textContent = 'Call the Store';
+      a.textContent = 'Call ' + ASP.ordering.phone;
       els.ordering.appendChild(a);
     }
   }
@@ -434,6 +431,9 @@
   function matches(p) { return inSelection(p) && matchesQuery(p); }
 
   var SORTS = {
+    featured: function (a,b) {
+      return Number(ASP.images.has(b)) - Number(ASP.images.has(a)) || SORTS['name-asc'](a,b);
+    },
     'name-asc': function (a, b) { return a.name.localeCompare(b.name, 'en'); },
     'price-asc': function (a, b) { return a.priceRange.min - b.priceRange.min; },
     'price-desc': function (a, b) { return b.priceRange.max - a.priceRange.max; }
