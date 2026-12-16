@@ -24,7 +24,7 @@
     if (document.body) document.body.scrollTop = 0;
   }
 
-  if (!window.location.hash) {
+  if (!window.location.hash && !(history.state && history.state.shopReturn)) {
     toTopNow();
     if (document.readyState !== 'complete') {
       window.addEventListener('load', toTopNow, { once: true });

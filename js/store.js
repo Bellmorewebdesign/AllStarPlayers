@@ -2,8 +2,8 @@
    All Star Players / the shop page
    --------------------------------------------------------------------------
    Draws the catalog that comes back from AWS, runs the search and the
-   category filters over it, and opens the picker where a customer chooses a
-   size and colour and puts it in the cart.
+   category filters over it, and links to each product page to choose a
+   size and colour.
 
    Nothing here is hardcoded. If the API is unreachable the page says so and
    offers to try again; it never falls back to a stored copy of the catalog,
@@ -229,6 +229,13 @@
       warmAttempts = 0;
       adopt(result);
       render();
+      if (returning) {
+        var savedY = returning.y;
+        returning = null;
+        Promise.all([document.fonts.ready, ASP.images.load()]).then(function () {
+          window.scrollTo({top:savedY, behavior:'instant'});
+        });
+      }
       if (result.meta.stale) {
         /* Not an error. The product list is rebuilt on a schedule, so it can
            be a little behind. */
@@ -303,7 +310,16 @@
      matched against the live names rather than a list kept in here. A link
      that matches nothing becomes a search, which is a better answer than
      silently showing all 844 products. */
+  var returning = history.state && history.state.shopReturn;
   function applyDeepLink() {
+    if (returning) {
+      state.group = returning.group;
+      state.sub = returning.sub;
+      state.q = els.search.value = returning.q;
+      state.sort = els.sort.value = returning.sort;
+      state.shown = returning.shown;
+      return;
+    }
     var params;
     try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
     var wanted = params.get('category');
@@ -455,7 +471,9 @@
   }
 
   function card(p) {
-    var el = h('article', 'card card--buyable');
+    var el = h('a', 'card card--buyable');
+    el.href = 'product.html?id=' + encodeURIComponent(p.id);
+    el.setAttribute('aria-label', 'View ' + p.name);
     el.setAttribute('data-product-id', p.id);
 
     var media = h('div', 'card__media');
@@ -502,16 +520,8 @@
       body.appendChild(h('p', 'card__credit', 'Photo: ' + pic.credit +
         (pic.license ? ' (' + pic.license + ')' : '')));
     }
-    var open = h('button', 'card__cta', 'Select Options');
-    open.type = 'button';
-    open.addEventListener('click', function () { openPicker(p); });
-    body.appendChild(open);
+    body.appendChild(h('span', 'card__cta', 'View Product'));
     el.appendChild(body);
-
-    el.addEventListener('click', function (e) {
-      if (e.target.closest('button')) return;
-      openPicker(p);
-    });
     return el;
   }
 
@@ -607,11 +617,12 @@
     return el;
   }
 
-  /* --------------------------------------------------------- the picker */
-
-  /* Looked up when it is needed, not at load time, so the two scripts can
-     appear in either order. */
-  function openPicker(product) { if (ASP.picker) ASP.picker.open(product); }
+  // Save this history entry only. Shared product URLs never carry shop state.
+  grid.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-product-id]') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    history.replaceState({shopReturn: {group:state.group, sub:state.sub, q:state.q,
+      shown:state.shown, sort:state.sort, y:window.scrollY}}, '');
+  });
 
   /* -------------------------------------------------------------- wiring */
 

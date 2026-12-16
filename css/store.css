@@ -369,3 +369,23 @@ body.pick-open{overflow:hidden}
 .gallery-thumb[aria-pressed=true]{outline:2px solid var(--gold)}
 .gallery-thumb:focus-visible{outline:2px solid white;outline-offset:3px}
 .gallery-status{font-size:.78rem;padding-bottom:8px}
+
+/* The entire listing is a native link. */
+a.card--buyable:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.product-page{padding-block:clamp(18px,3vw,44px) 72px;min-height:70vh}
+.product-page .crumbs{margin-bottom:24px;flex-wrap:wrap;overflow-wrap:anywhere}
+.product-page .crumbs a{color:var(--bone);font-weight:700}
+.product-page .pick__panel{width:100%;max-height:none;overflow:visible;border:0;background:none;align-items:start;gap:clamp(24px,5vw,84px)}
+.product-page .pick__body{padding:0;min-width:0;gap:20px}
+.product-page h1{font:700 clamp(1.55rem,2.6vw,2.6rem)/1.14 var(--sans);letter-spacing:-.035em;overflow-wrap:anywhere}
+.product-page .pick__media{background:none;gap:14px}
+.product-page .pick__placeholder{width:100%;background:var(--char);height:36vh}
+.product-page .gallery-stage img{height:min(48svh,115vw);max-height:none}
+.product-page .pick__price{font-size:1.3rem;font-weight:400}
+.product-page .pick__actions .btn{width:100%}
+.product-page #try-item{color:var(--gold);text-decoration:underline}
+@media(min-width:760px){
+  .product-page .pick__panel{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+  .product-page .gallery-stage img{height:min(64vh,56vw,740px)}
+  .product-page .pick__body{padding-block:12px}
+}
